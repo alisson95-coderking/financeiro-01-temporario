@@ -93,12 +93,7 @@ input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;ba
  </div>
  <div class="row"><h2>Últimas despesas</h2><button class="btn light" style="margin-right:14px" onclick="go('gastos')">Ver todas &gt;</button></div>
  <div id="latest"></div>
- <div class="white">
-   <h3 id="goalName">Meta</h3>
-   <div class="progress"><i id="goalBar" style="width:0%"></i></div>
-   <p class="muted" id="goalInfo"></p>
-   <button class="btn main" onclick="addGoal()">+ Colocar valor</button>
- </div>
+ <div class="white" id="goalCard"></div>
 </section>
 <section id="page-gastos" class="page">
  <h2>Gastos e entradas</h2>
@@ -180,7 +175,7 @@ input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;ba
 "use strict";
 var KEY="financas01-temporario-v1";
 var CATS={Moradia:"🏠",Contas:"💡",Transporte:"🚗",Alimentação:"🛒",Assinaturas:"📺",Empréstimos:"💳",Compras:"🛍️",Família:"👨‍👩‍👧",Trabalho:"🧰",Salário:"💰",Pet:"🐶",Outros:"📌"};
-var SEED_VERSION=2;
+var SEED_VERSION=3;
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function seed(){
  var tx=[],add=function(type,name,cat,method,date,amount,status){tx.push({id:uid()+tx.length,type:type,name:name,cat:cat,method:method,date:date,amount:amount,status:status})};
@@ -198,11 +193,13 @@ function seed(){
  add("out","Mãe (devolver)","Família","Pix","2026-12-12",350,"paid");
  add("out","Parcela de acordo (1/2)","Empréstimos","Boleto","2026-12-27",155.67,"pending");
  add("out","Mercado crédito","Compras","Crédito","2026-12-28",278.25,"pending");
- return {seedVersion:SEED_VERSION,tx:tx,settings:{limit:5700,nextSalary:"2026-12-31",theme:"vinho"},goal:{name:"Posse e porte",total:8000,saved:0}};
+ return {seedVersion:SEED_VERSION,tx:tx,settings:{limit:5700,nextSalary:"2026-12-31",theme:"vinho"},goal:null};
 }
 var state;
 try{state=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){state=seed()}
-if(!state.tx||!state.settings||state.seedVersion!==SEED_VERSION){state=seed();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+if(!state.tx||!state.settings||!state.seedVersion){state=seed()}
+else if(state.seedVersion<SEED_VERSION){state.goal=null;state.seedVersion=SEED_VERSION}
+try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 function brl(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
 function todayStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -273,10 +270,16 @@ function render(){
  document.getElementById("monthly").innerHTML=Object.keys(months).sort().reverse().map(function(k){
    var x=months[k];return '<div class="row" style="padding:7px 0;border-bottom:1px solid #eee"><b>'+k.split("-").reverse().join("/")+'</b><span class="muted">Entradas '+brl(x.in)+" · Saídas "+brl(x.out)+'</span><b>'+brl(x.in-x.out)+"</b></div>";
  }).join("");
- var g=state.goal;
- document.getElementById("goalName").textContent="🎯 Meta: "+g.name;
- document.getElementById("goalBar").style.width=Math.min(100,g.saved/g.total*100)+"%";
- document.getElementById("goalInfo").textContent=brl(g.saved)+" de "+brl(g.total)+" ("+(g.saved/g.total*100).toFixed(1).replace(".",",")+"%) · faltam "+brl(Math.max(0,g.total-g.saved));
+ var g=state.goal,gc=document.getElementById("goalCard");
+ if(!g){
+  gc.innerHTML='<h3>🎯 Meta</h3><p class="muted">Nenhuma meta ainda. Adicione a sua quando quiser.</p><button class="btn main" onclick="createGoal()">Meta +</button>';
+ }else{
+  var gp=g.total>0?Math.min(100,g.saved/g.total*100):0;
+  gc.innerHTML='<h3>🎯 Meta: '+esc(g.name)+'</h3><div class="progress"><i style="width:'+gp+'%"></i></div>'+
+  '<p class="muted">'+brl(g.saved)+' de '+brl(g.total)+' ('+gp.toFixed(1).replace(".",",")+'%) · faltam '+brl(Math.max(0,g.total-g.saved))+'</p>'+
+  '<p class="row"><button class="btn main" onclick="addGoal()">+ Colocar valor</button>'+
+  '<button class="btn light" onclick="deleteGoal()">Excluir meta</button></p>';
+ }
  document.getElementById("cfgLimit").value=state.settings.limit;
  document.getElementById("cfgSalary").value=state.settings.nextSalary;
  save();
@@ -339,13 +342,29 @@ function openPlanning(){
  document.getElementById("planBody").innerHTML=
   '<p>Saldo hoje: <b>'+brl(s.saldo)+"</b><br>A pagar neste mês: <b>"+brl(s.aPagar)+"</b><br>A receber neste mês: <b>"+brl(s.aReceber)+
   "</b><br>Projeção após tudo: <b>"+brl(s.saldo-s.aPagar+s.aReceber)+"</b><br>Valor por dia até "+fmtDate(state.settings.nextSalary)+": <b>"+brl(dailyAllowance(s))+"/dia</b></p>"+
-  '<p>🎯 Meta '+esc(g.name)+": "+brl(g.saved)+" de "+brl(g.total)+" · faltam "+brl(Math.max(0,g.total-g.saved))+"</p>";
+  (g?'<p>🎯 Meta '+esc(g.name)+": "+brl(g.saved)+" de "+brl(g.total)+" · faltam "+brl(Math.max(0,g.total-g.saved))+"</p>":'<p>🎯 Nenhuma meta adicionada.</p>');
  document.getElementById("planModal").classList.add("on");
 }
+function createGoal(){
+ var name=prompt("Qual é a sua meta?");
+ if(!name||!name.trim())return;
+ var total=parseFloat(String(prompt("Quanto quer juntar no total? (R$)")||"").replace(",","."))||0;
+ if(total<=0){toast("Digite um valor total válido");return}
+ var saved=parseFloat(String(prompt("Já tem algum valor guardado? (R$, pode deixar 0)")||"0").replace(",","."))||0;
+ state.goal={name:name.trim(),total:total,saved:Math.max(0,saved)};
+ render();toast("Meta adicionada 🎯");
+}
 function addGoal(){
+ if(!state.goal){createGoal();return}
  var v=prompt("Quanto quer colocar na meta "+state.goal.name+"? (R$)");
  v=parseFloat(String(v||"").replace(",","."))||0;
  if(v>0){state.goal.saved+=v;render();toast("Meta atualizada 🎯")}
+}
+function deleteGoal(){
+ if(!state.goal)return;
+ if(confirm("Excluir a meta \""+state.goal.name+"\"?")){
+  state.goal=null;render();toast("Meta excluída");
+ }
 }
 function saveConfig(){
  state.settings.limit=parseFloat(document.getElementById("cfgLimit").value)||0;
@@ -362,7 +381,7 @@ document.getElementById("importFile").addEventListener("change",function(e){
  var f=e.target.files[0];if(!f)return;
  f.text().then(function(txt){
    var data=JSON.parse(txt);
-   if(data&&Array.isArray(data.tx)&&data.settings){state=data;render();toast("Backup importado ✓")}
+   if(data&&Array.isArray(data.tx)&&data.settings){state=data;if(!state.goal||(data.seedVersion||0)<SEED_VERSION)state.goal=null;state.seedVersion=SEED_VERSION;render();toast("Backup importado ✓")}
    else toast("Arquivo inválido");
  }).catch(function(){toast("Arquivo inválido")});
 });

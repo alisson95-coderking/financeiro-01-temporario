@@ -1,4 +1,4 @@
-const CACHE = "financas-temporario-ios2";
+const CACHE = "financas-temporario-ios3";
 const ASSETS = [
   "./",
   "./index.html",
