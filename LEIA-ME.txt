@@ -19,20 +19,26 @@ O QUE TEM
 - Gastos: lista completa com filtros, tocar num lançamento para editar,
   marcar pago/recebido ou excluir; botão + lança despesa ou entrada.
 - Análises: gastos por categoria e balanço mensal.
-- Config: limite mensal, data do próximo salário, temas
+- Config: seu nome (aparece como "Olá, nome" no Início), limite mensal,
+  data do próximo salário, temas
   vinho/azul/verde/preto, exportar/importar JSON e restaurar dados iniciais.
 
-DADOS INICIAIS (estado atual, para teste — seed v3)
+DADOS INICIAIS (estado atual, para teste — seed v4)
 Salário de novembro R$ 1.947 recebido. Pagas em dezembro: aluguel R$ 450,
 máquina de lavar R$ 360 (1/3), Shopee compras R$ 52,65, empréstimo Shopee
 R$ 68, água R$ 100, Vivo R$ 65, Netflix R$ 60, YouTube Premium R$ 53,90,
 Google Plus R$ 49,90, ração R$ 185 e mãe R$ 350 — total pago R$ 1.794,45.
-A pagar: parcela de acordo R$ 155,67 (27/12) e mercado crédito R$ 278,25
-(28/12) — total R$ 433,92. Saldo inicial: R$ 152,55.
+A pagar: parcela de acordo R$ 155,67 (27/12/2026), mercado crédito
+R$ 278,25 (28/12/2026) e parcelas Shopee futuras: SParcelado dez
+R$ 43,95 (25/01/2027), empréstimo Shopee [3/3] R$ 8,69 (20/02/2027),
+SParcelado jan R$ 43,95 (25/02/2027), fev R$ 43,95 (25/03/2027) e
+mar R$ 43,95 (25/04/2027) — total a pagar R$ 618,41.
+Saldo inicial: R$ 152,55.
 Sem meta inicial: fica só o botão "Meta +" para adicionar uma meta própria
 (e excluir quando quiser).
-Ao abrir esta versão, a instalação existente mantém os lançamentos e o
-saldo, e a meta antiga é removida (migração de seed v3).
+Ao abrir esta versão, a instalação existente mantém os lançamentos, o
+saldo, o nome e a meta própria; as parcelas Shopee futuras são
+adicionadas se ainda não existirem (migração de seed v4).
 
 NOTIFICAÇÕES DO BANCO
 O lançamento automático pelas notificações do banco funciona pelo Redmi

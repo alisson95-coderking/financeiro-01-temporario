@@ -62,7 +62,8 @@ input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;ba
 <main>
 <section id="page-inicio" class="page on">
  <div class="panel">
-  <div class="row"><b>👛 Saldo das contas</b><span class="small">Finanças do 01 · temporário</span></div>
+  <div class="row"><b id="greeting">Olá</b><span class="small">Finanças do 01 · temporário</span></div>
+  <div class="small" style="margin-top:10px">👛 Saldo das contas</div>
   <div class="big" id="saldo">R$ 0,00</div>
   <div class="small">Reservas já descontadas · hoje</div>
   <div style="margin-top:16px" class="small">Gastos do mês</div>
@@ -114,6 +115,7 @@ input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;ba
 <section id="page-config" class="page">
  <h2>Config</h2>
  <div class="white">
+  <label>Seu nome (como deseja ser chamada?)</label><input id="cfgName" type="text" placeholder="Ex.: Maria" autocomplete="name">
   <label>Limite mensal (R$)</label><input id="cfgLimit" type="number" step="0.01" min="0">
   <label>Próximo salário</label><input id="cfgSalary" type="date">
   <p><button class="btn main" onclick="saveConfig()">Salvar</button></p>
@@ -175,7 +177,7 @@ input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;ba
 "use strict";
 var KEY="financas01-temporario-v1";
 var CATS={Moradia:"🏠",Contas:"💡",Transporte:"🚗",Alimentação:"🛒",Assinaturas:"📺",Empréstimos:"💳",Compras:"🛍️",Família:"👨‍👩‍👧",Trabalho:"🧰",Salário:"💰",Pet:"🐶",Outros:"📌"};
-var SEED_VERSION=3;
+var SEED_VERSION=4;
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function seed(){
  var tx=[],add=function(type,name,cat,method,date,amount,status){tx.push({id:uid()+tx.length,type:type,name:name,cat:cat,method:method,date:date,amount:amount,status:status})};
@@ -193,12 +195,30 @@ function seed(){
  add("out","Mãe (devolver)","Família","Pix","2026-12-12",350,"paid");
  add("out","Parcela de acordo (1/2)","Empréstimos","Boleto","2026-12-27",155.67,"pending");
  add("out","Mercado crédito","Compras","Crédito","2026-12-28",278.25,"pending");
- return {seedVersion:SEED_VERSION,tx:tx,settings:{limit:5700,nextSalary:"2026-12-31",theme:"vinho"},goal:null};
+ add("out","Shopee SParcelado dez","Compras","Crédito","2027-01-25",43.95,"pending");
+ add("out","Empréstimo Shopee [3/3]","Empréstimos","Automático","2027-02-20",8.69,"pending");
+ add("out","Shopee SParcelado jan","Compras","Crédito","2027-02-25",43.95,"pending");
+ add("out","Shopee SParcelado fev","Compras","Crédito","2027-03-25",43.95,"pending");
+ add("out","Shopee SParcelado mar","Compras","Crédito","2027-04-25",43.95,"pending");
+ return {seedVersion:SEED_VERSION,tx:tx,settings:{name:"",limit:5700,nextSalary:"2026-12-31",theme:"vinho"},goal:null};
 }
 var state;
 try{state=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){state=seed()}
 if(!state.tx||!state.settings||!state.seedVersion){state=seed()}
-else if(state.seedVersion<SEED_VERSION){state.goal=null;state.seedVersion=SEED_VERSION}
+else if(state.seedVersion<SEED_VERSION){
+ if(state.seedVersion<3)state.goal=null;
+ if(typeof state.settings.name!=="string")state.settings.name="";
+ var future=[["Shopee SParcelado dez","Compras","Crédito","2027-01-25",43.95],
+  ["Empréstimo Shopee [3/3]","Empréstimos","Automático","2027-02-20",8.69],
+  ["Shopee SParcelado jan","Compras","Crédito","2027-02-25",43.95],
+  ["Shopee SParcelado fev","Compras","Crédito","2027-03-25",43.95],
+  ["Shopee SParcelado mar","Compras","Crédito","2027-04-25",43.95]];
+ future.forEach(function(f){
+  var exists=state.tx.some(function(t){return t.name===f[0]&&t.date===f[3]&&Math.abs(t.amount-f[4])<0.005});
+  if(!exists)state.tx.push({id:uid()+state.tx.length,type:"out",name:f[0],cat:f[1],method:f[2],date:f[3],amount:f[4],status:"pending"});
+ });
+ state.seedVersion=SEED_VERSION;
+}
 try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 function brl(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
@@ -280,6 +300,9 @@ function render(){
   '<p class="row"><button class="btn main" onclick="addGoal()">+ Colocar valor</button>'+
   '<button class="btn light" onclick="deleteGoal()">Excluir meta</button></p>';
  }
+ var nm=(state.settings.name||"").trim();
+ document.getElementById("greeting").textContent=nm?"Olá, "+nm:"Olá";
+ if(document.activeElement!==document.getElementById("cfgName"))document.getElementById("cfgName").value=state.settings.name||"";
  document.getElementById("cfgLimit").value=state.settings.limit;
  document.getElementById("cfgSalary").value=state.settings.nextSalary;
  save();
@@ -367,13 +390,18 @@ function deleteGoal(){
  }
 }
 function saveConfig(){
+ state.settings.name=document.getElementById("cfgName").value.trim();
  state.settings.limit=parseFloat(document.getElementById("cfgLimit").value)||0;
  state.settings.nextSalary=document.getElementById("cfgSalary").value||state.settings.nextSalary;
  render();toast("Configurações salvas ✓");
 }
 function setTheme(t){state.settings.theme=t;render()}
 function exportJSON(){
- var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+ var json=JSON.stringify(state,null,2);
+ if(window.AndroidExport&&window.AndroidExport.saveJson){
+  try{toast(window.AndroidExport.saveJson("financas-temporario.json",json)||"JSON salvo em Downloads ✓");return}catch(e){}
+ }
+ var blob=new Blob([json],{type:"application/json"});
  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="financas-01-temporario.json";a.click();
  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
@@ -381,7 +409,7 @@ document.getElementById("importFile").addEventListener("change",function(e){
  var f=e.target.files[0];if(!f)return;
  f.text().then(function(txt){
    var data=JSON.parse(txt);
-   if(data&&Array.isArray(data.tx)&&data.settings){state=data;if(!state.goal||(data.seedVersion||0)<SEED_VERSION)state.goal=null;state.seedVersion=SEED_VERSION;render();toast("Backup importado ✓")}
+   if(data&&Array.isArray(data.tx)&&data.settings){state=data;state.goal=(data.seedVersion||0)<3?null:(state.goal||null);if(typeof state.settings.name!=="string")state.settings.name="";state.seedVersion=SEED_VERSION;render();toast("Backup importado ✓")}
    else toast("Arquivo inválido");
  }).catch(function(){toast("Arquivo inválido")});
 });
