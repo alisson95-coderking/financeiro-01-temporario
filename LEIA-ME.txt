@@ -1,0 +1,47 @@
+FINANÇAS DO 01 — VERSÃO TEMPORÁRIA (iPhone / Tela de Início)
+Tema vinho, no estilo do print. Esta é uma versão separada: NÃO substitui o
+Finanças do 01 original e os dados dela ficam salvos só neste aparelho/navegador.
+
+COMO COLOCAR NO IPHONE
+1. Extraia o zip e suba a pasta "financas-temporario-ios" num repositório
+   NOVO do GitHub (ex.: financeiro-01-temporario) com GitHub Pages ligado,
+   ou num projeto novo da Vercel. Não misture com o repositório do app original.
+2. No iPhone, abra o link publicado no Safari.
+3. Toque em Compartilhar > Adicionar à Tela de Início.
+4. Abra pelo ícone: funciona em tela cheia e offline depois da primeira abertura.
+
+O QUE TEM
+- Início: Saldo das contas, Gastos do mês (Pago/A pagar), Entradas do mês,
+  barra de Limite mensal, "Quanto posso gastar por dia", Planejamento,
+  simulador "Posso comprar isso?", Últimas despesas e meta Posse e porte.
+- Saldo estilo banco: marcar conta como paga desconta na hora; marcar entrada
+  como recebida soma na hora.
+- Gastos: lista completa com filtros, tocar num lançamento para editar,
+  marcar pago/recebido ou excluir; botão + lança despesa ou entrada.
+- Análises: gastos por categoria e balanço mensal.
+- Config: limite mensal, data do próximo salário, temas
+  vinho/azul/verde/preto, exportar/importar JSON e restaurar dados iniciais.
+
+DADOS INICIAIS (estado atual do iPhone, para teste — seed v2)
+Salário de novembro R$ 1.947 recebido. Pagas em dezembro: aluguel R$ 450,
+máquina de lavar R$ 360 (1/3), Shopee compras R$ 52,65, empréstimo Shopee
+R$ 68, água R$ 100, Vivo R$ 65, Netflix R$ 60, YouTube Premium R$ 53,90,
+Google Plus R$ 49,90, ração R$ 185 e mãe R$ 350 — total pago R$ 1.794,45.
+A pagar: parcela de acordo R$ 155,67 (27/12) e mercado crédito R$ 278,25
+(28/12) — total R$ 433,92. Saldo inicial: R$ 152,55.
+Meta Posse e porte de R$ 8.000, guardado R$ 0.
+Ao abrir esta versão, os dados salvos da versão anterior são substituídos
+por este estado atual (migração de seed v2), para o teste começar igual
+ao iPhone.
+
+NOTIFICAÇÕES DO BANCO
+O lançamento automático pelas notificações do banco funciona pelo Redmi
+(Android) com o Muse, lançando na versão temporária do espaço Muse.
+Dentro deste app web do iPhone isso não funciona: o iOS não libera acesso
+às notificações de outros apps. Aqui os lançamentos são manuais (botão +)
+ou por importação de JSON.
+
+OBSERVAÇÕES
+- Repositório público no GitHub Pages: qualquer pessoa com o link abre o app
+  e vê os dados iniciais do código. Suas edições ficam só no seu aparelho.
+- Para levar os dados para outra versão, use Config > Exportar JSON.
